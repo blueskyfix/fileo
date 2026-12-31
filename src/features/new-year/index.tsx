@@ -18,7 +18,7 @@ import {
   secondsUntilOpen,
   type Card,
 } from "./lib/card";
-import { BLUE_PALETTE, CARD_HEIGHT, CARD_WIDTH, drawCard, surprisePalette } from "./lib/draw-card";
+import { CARD_HEIGHT, CARD_WIDTH, cardPalette, drawCard } from "./lib/draw-card";
 import { drawOpening, OPENING_SECONDS } from "./lib/draw-opening";
 import { scheduleFireworks } from "./lib/fireworks-sound";
 import { useNow } from "./lib/use-now";
@@ -96,6 +96,8 @@ export function NewYearCard() {
   const installMode = useInstallMode();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [card, setCard] = useState<Card>({ to: "", from: "", message: defaultMessage, openYear: 0 });
+  /** Carte en pause de saisie : l'aperçu ne change pas de couleur à chaque lettre. */
+  const [settledCard, setSettledCard] = useState(card);
   const [phase, setPhase] = useState<Phase>("create");
   /** Carte reçue, gardée pour y revenir depuis le formulaire. */
   const [received, setReceived] = useState<Card | null>(null);
@@ -119,6 +121,12 @@ export function NewYearCard() {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, [defaultMessage]);
 
+  useEffect(() => {
+    const timer = setTimeout(() => setSettledCard(card), 500);
+    return () => clearTimeout(timer);
+  }, [card]);
+
+  const palette = cardPalette(phase === "create" ? settledCard : card);
   const to = card.to.trim();
   const toLabel = t("toLabelOnCard");
   const fromLine = card.from.trim() ? t("fromLine", { name: card.from.trim() }) : "";
@@ -133,9 +141,6 @@ export function NewYearCard() {
     const text = { toLabel, to, title, year, message: card.message.trim(), from: fromLine };
     loadAssets(canvas, `${Object.values(text).join("")}“”fileopdf.com`)
       .then((loaded) => {
-        // La couleur est une surprise : l'aperçu du formulaire reste bleu.
-        const palette =
-          phase === "create" ? BLUE_PALETTE : surprisePalette([to, card.from, card.message].join("\n"));
         const assets = { ...loaded, palette };
         const ctx = canvas.getContext("2d");
         if (isStale || !ctx) return;
@@ -174,7 +179,7 @@ export function NewYearCard() {
         audioRef.current = null;
       }
     };
-  }, [phase, card.message, card.from, to, toLabel, fromLine, title, t]);
+  }, [phase, card.message, palette, to, toLabel, fromLine, title, t]);
 
   function update(patch: Partial<Card>) {
     setCard((previous) => ({ ...previous, ...patch }));

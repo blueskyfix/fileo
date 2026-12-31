@@ -7,6 +7,7 @@ import { trackEvent } from "@/core/config/analytics";
 import { CardFields } from "./components/card-fields";
 import { primaryButtonClass, secondaryButtonClass } from "./lib/button-classes";
 import { cardFromHash, cardToHash, greetingYear, secondsUntilOpen, type Card } from "./lib/card";
+import { cardPalette } from "./lib/draw-card";
 
 /** Le lien contient toute la carte : c'est la seule chose à garder. */
 interface SavedCard {
@@ -64,6 +65,8 @@ export function NewYearCardList() {
   function add(event: FormEvent) {
     event.preventDefault();
     const hash = cardToHash(card, defaultMessage);
+    // Aucun prénom ni message dans la mesure ; une carte déjà dans la liste ne compte pas deux fois.
+    if (!cards.some((item) => item.hash === hash)) trackEvent("card_saved");
     save(
       [{ hash, copied: false }, ...cards.filter((item) => item.hash !== hash)],
       t("saved", { name: card.to.trim() }),
@@ -121,10 +124,20 @@ export function NewYearCardList() {
           {cards.map(({ hash, copied }) => {
             const saved = cardFromHash(hash, defaultMessage);
             if (!saved) return null;
+            const palette = cardPalette(saved);
             const link = `${window.location.origin}/${locale}/happy-new-year${hash}`;
             return (
               <li key={hash} className="rounded-xl border border-border bg-elevated p-4">
-                <p className="text-lg font-bold text-foreground [overflow-wrap:anywhere]">{saved.to}</p>
+                <div className="flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+                    style={{ backgroundColor: palette.night }}
+                  >
+                    <span className="h-4 w-4 rounded-sm" style={{ backgroundColor: palette.light }} />
+                  </span>
+                  <p className="min-w-0 text-lg font-bold text-foreground [overflow-wrap:anywhere]">{saved.to}</p>
+                </div>
                 {saved.message && (
                   <p className="mt-1 line-clamp-2 text-sm text-foreground-muted [overflow-wrap:anywhere]">
                     {saved.message}

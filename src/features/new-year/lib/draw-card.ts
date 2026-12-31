@@ -6,6 +6,8 @@ const TEXT_WIDTH = 916;
 const MESSAGE_HEIGHT = 310;
 const LINE_HEIGHT = 1.24;
 
+import type { Card } from "./card";
+
 export const WHITE = "#ffffff";
 
 /** Fond sombre, couleur vive des éclats, teinte claire des titres. */
@@ -15,7 +17,7 @@ export interface Palette {
   light: string;
 }
 
-export const BLUE_PALETTE: Palette = { night: "#0f172a", strong: "#2666eb", light: "#7fb0ff" };
+const BLUE_PALETTE: Palette = { night: "#0f172a", strong: "#2666eb", light: "#7fb0ff" };
 
 export const PALETTES: Palette[] = [
   BLUE_PALETTE,
@@ -28,8 +30,12 @@ export const PALETTES: Palette[] = [
   { night: "#07202a", strong: "#0b9fc0", light: "#74e0f5" }, // turquoise
 ];
 
-/** Couleur imprévisible mais propre à chaque carte : rouvrir le même lien redonne la même. */
-export function surprisePalette(seed: string): Palette {
+/**
+ * Couleur imprévisible mais propre à chaque carte : l'aperçu et le lien donnent la même.
+ * Espaces retirés comme dans `cardFromHash`, sinon les deux pourraient différer.
+ */
+export function cardPalette({ to, from, message }: Pick<Card, "to" | "from" | "message">): Palette {
+  const seed = [to, from, message].map((value) => value.trim()).join("\n");
   let hash = 0x811c9dc5;
   for (const char of seed) hash = Math.imul(hash ^ (char.codePointAt(0) ?? 0), 0x01000193);
   hash = Math.imul(hash ^ (hash >>> 15), 0x2c1b3c6d);

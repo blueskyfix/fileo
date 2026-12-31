@@ -1,7 +1,7 @@
 // Lancer : node scripts/test-new-year-card.mjs (Node 22.18+ lit le TypeScript directement)
 import assert from "node:assert/strict";
 import { cardFromHash, cardToHash, formatCountdown, greetingYear, secondsUntilOpen } from "../src/features/new-year/lib/card.ts";
-import { PALETTES, splitName, surprisePalette, wrapText } from "../src/features/new-year/lib/draw-card.ts";
+import { cardPalette, PALETTES, splitName, wrapText } from "../src/features/new-year/lib/draw-card.ts";
 
 const standard = "Message par défaut";
 const card = { to: "Zoé & Paul", from: "Émile #1", message: "Santé + joie = 100% 🎉", openYear: 2027 };
@@ -32,10 +32,13 @@ assert.deepEqual(splitName("Sephora"), ["Sephora"]);
 assert.deepEqual(splitName("Jean-Baptiste"), ["Jean-", "Baptiste"]);
 assert.deepEqual(splitName("La famille Nguend"), ["La famille", "Nguend"]);
 assert.deepEqual(splitName("Christopherson"), ["Christopherson"]);
-const drawn = Array.from({ length: 800 }, (_, index) => surprisePalette(`Prénom${index}\nHoratio\n${standard}`));
+const drawn = Array.from({ length: 800 }, (_, index) => cardPalette({ to: `Prénom${index}`, from: "Horatio", message: standard }));
 for (const palette of PALETTES) {
   const count = drawn.filter((value) => value === palette).length;
   assert.ok(count > 60 && count < 140, `répartition des couleurs : ${count}`);
 }
-assert.equal(surprisePalette("Amina"), surprisePalette("Amina"));
+for (let index = 0; index < 50; index++) {
+  const typed = { to: `Prénom${index} `, from: " Horatio", message: `Vœu ${index}\n`, openYear: 2027 };
+  assert.equal(cardPalette(typed), cardPalette(cardFromHash(cardToHash(typed, standard), standard)));
+}
 console.log("OK");
