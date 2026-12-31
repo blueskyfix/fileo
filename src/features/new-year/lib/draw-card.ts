@@ -1,9 +1,10 @@
 export const CARD_WIDTH = 1080;
 export const CARD_HEIGHT = 1350;
 
-const LEFT = 150;
-const TEXT_WIDTH = 780;
-const MAX_LINES = 5;
+const LEFT = 82;
+const TEXT_WIDTH = 916;
+const MESSAGE_HEIGHT = 310;
+const LINE_HEIGHT = 1.24;
 
 const BLUE = "#2666eb";
 const LIGHT_BLUE = "#7fb0ff";
@@ -11,6 +12,8 @@ const NIGHT = "#0f172a";
 const WHITE = "#ffffff";
 
 export interface CardText {
+  /** « Pour », affiché au-dessus du prénom. */
+  toLabel: string;
   to: string;
   title: string;
   year: number;
@@ -20,7 +23,7 @@ export interface CardText {
 
 export interface CardAssets {
   logo: HTMLImageElement;
-  displayFont: string;
+  scriptFont: string;
   textFont: string;
 }
 
@@ -39,7 +42,7 @@ export function drawBackground(ctx: CanvasRenderingContext2D) {
 export function drawText(
   ctx: CanvasRenderingContext2D,
   text: CardText,
-  { logo, displayFont, textFont }: CardAssets,
+  { logo, scriptFont, textFont }: CardAssets,
   progress = 1,
 ) {
   ctx.save();
@@ -47,42 +50,75 @@ export function drawText(
     ctx.globalAlpha = Math.min(1, Math.max(0, progress * 2.5 - index * 0.5));
   };
 
-  // Réduit la taille jusqu'à ce que la ligne tienne dans la largeur utile.
-  const line = (value: string, y: number, size: number, weight: number, font: string) => {
+  // Réduit la taille jusqu'à ce que toutes les lignes tiennent en largeur.
+  const setFont = (weight: number, size: number, font: string, lines: string[], maxWidth = TEXT_WIDTH) => {
     ctx.font = `${weight} ${size}px ${font}`;
-    const width = ctx.measureText(value).width;
-    if (width > TEXT_WIDTH) ctx.font = `${weight} ${(size * TEXT_WIDTH) / width}px ${font}`;
-    ctx.fillText(value, LEFT, y);
+    const width = Math.max(...lines.map((value) => ctx.measureText(value).width));
+    const fitted = width > maxWidth ? (size * maxWidth) / width : size;
+    ctx.font = `${weight} ${fitted}px ${font}`;
+    return fitted;
   };
 
   ctx.textAlign = "left";
-  reveal(0);
-  ctx.fillStyle = LIGHT_BLUE;
-  line(text.to, 365, 54, 600, textFont);
-  ctx.fillStyle = WHITE;
-  line(text.title, 485, 124, 800, displayFont);
+  ctx.save();
+  if (text.to) {
+    reveal(0);
+    ctx.fillStyle = LIGHT_BLUE;
+    setFont(400, 92, scriptFont, [text.toLabel]);
+    ctx.fillText(text.toLabel, LEFT, 178);
+    ctx.fillStyle = WHITE;
+    const nameLines = splitName(text.to);
+    const isLong = nameLines.length > 1;
+    const nameSize = setFont(800, isLong ? 122 : 190, textFont, nameLines);
+    nameLines.forEach((value, index) =>
+      ctx.fillText(value, LEFT, (isLong ? 294 : 348) + index * nameSize * 0.98),
+    );
+  } else {
+    ctx.translate(0, -190); // sans prénom, le reste remonte au lieu de laisser un vide
+  }
+
   reveal(1);
   ctx.fillStyle = LIGHT_BLUE;
-  line(String(text.year), 765, 350, 800, displayFont);
+  setFont(400, 160, scriptFont, [text.title], 840);
+  ctx.fillText(text.title, LEFT, 566);
+  setFont(800, 230, textFont, [String(text.year)], 560);
+  ctx.fillText(String(text.year), LEFT - 8, 752);
 
-  ctx.fillStyle = WHITE;
-  reveal(2);
-  let size = 40;
-  let lines: string[];
-  do {
-    ctx.font = `400 ${size}px ${textFont}`;
-    lines = wrapText(text.message, (value) => ctx.measureText(value).width <= TEXT_WIDTH);
-    size -= 2;
-  } while (lines.length > MAX_LINES && size > 16);
-  lines.forEach((value, index) => ctx.fillText(value, LEFT, 850 + index * 52));
+  if (text.message) {
+    reveal(2);
+    ctx.fillStyle = WHITE;
+    let size = 64;
+    let lines: string[];
+    do {
+      size -= 2;
+      ctx.font = `700 ${size}px ${textFont}`;
+      lines = wrapText(`“${text.message}”`, (value) => ctx.measureText(value).width <= TEXT_WIDTH);
+    } while (lines.length * size * LINE_HEIGHT > MESSAGE_HEIGHT && size > 24);
+    lines.forEach((value, index) => ctx.fillText(value, LEFT, 886 + index * size * LINE_HEIGHT));
+  }
+  ctx.restore();
 
   reveal(3);
-  line(text.from, 1130, 42, 600, textFont);
-
-  ctx.drawImage(logo, LEFT - 8, 1168, 56, 56);
-  ctx.font = `600 30px ${textFont}`;
-  ctx.fillText("fileopdf.com", LEFT + 56, 1207);
+  ctx.fillStyle = WHITE;
+  setFont(600, 36, textFont, [text.from], 620);
+  ctx.fillText(text.from, LEFT, 1262);
+  ctx.font = `600 27px ${textFont}`;
+  const siteLeft = CARD_WIDTH - LEFT - ctx.measureText("fileopdf.com").width;
+  ctx.fillText("fileopdf.com", siteLeft, 1260);
+  ctx.drawImage(logo, siteLeft - 56, 1226, 48, 48);
   ctx.restore();
+}
+
+/** Un prénom composé passe sur deux lignes, plutôt que sur une seule minuscule. */
+export function splitName(name: string): string[] {
+  if (name.length <= 9) return [name];
+  let cut = -1;
+  for (let index = 1; index < name.length - 1; index++) {
+    const isCloser = cut < 0 || Math.abs(index - name.length / 2) < Math.abs(cut - name.length / 2);
+    if (/[ -]/.test(name.charAt(index)) && isCloser) cut = index;
+  }
+  if (cut < 0) return [name];
+  return [name.slice(0, cut + 1).trim(), name.slice(cut + 1).trim()];
 }
 
 /** Coupe aux espaces, et au caractère près pour un mot plus long que la ligne. */
@@ -109,28 +145,29 @@ export function wrapText(value: string, fits: (line: string) => boolean): string
   return lines;
 }
 
-/** Éclats en carrés, comme les blocs du logo. */
+/** Éclats en carrés, comme les blocs du logo, estompés derrière le texte. */
 export function drawFireworks(ctx: CanvasRenderingContext2D, progress = 1) {
   const colors = [WHITE, LIGHT_BLUE, BLUE];
   const bursts = [
-    { x: 800, y: 190, radius: 190 },
-    { x: 330, y: 150, radius: 120 },
-    { x: 960, y: 1150, radius: 170 },
+    { x: 860, y: 260, radius: 300 },
+    { x: 180, y: 110, radius: 170 },
+    { x: 960, y: 1040, radius: 240 },
   ];
+  ctx.save();
+  ctx.globalAlpha = 0.28;
   for (const { x, y, radius } of bursts) {
     for (let ray = 0; ray < 12; ray++) {
       for (let step = 1; step <= 4; step++) {
         const angle = (ray * Math.PI) / 6;
         const distance = (radius * step * progress) / 4;
-        const side = (5 + step * 4) * progress;
+        const side = ((5 + step * 4) * radius * progress) / 190;
+        const left = x + Math.cos(angle) * distance - side / 2;
+        const top = y + Math.sin(angle) * distance - side / 2;
+        if (top > 1170 && left > 700) continue; // rien derrière le logo
         ctx.fillStyle = colors[(ray + step) % colors.length] ?? WHITE;
-        ctx.fillRect(
-          x + Math.cos(angle) * distance - side / 2,
-          y + Math.sin(angle) * distance - side / 2,
-          side,
-          side,
-        );
+        ctx.fillRect(left, top, side, side);
       }
     }
   }
+  ctx.restore();
 }

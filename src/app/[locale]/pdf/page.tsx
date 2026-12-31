@@ -65,20 +65,21 @@ export default async function PdfHubPage({
   const chooseTool = locale === "en" ? "Choose a tool" : "Choisissez un outil";
 
   return (
-    <Container className="py-16">
+    <Container className="py-16 [@media(display-mode:standalone)]:py-6">
       <div className="mx-auto max-w-2xl text-center sm:text-left">
         <h1 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
           {pdfHubHero.title}
         </h1>
         <p className="mt-4 text-foreground-muted">{pdfHubHero.subtitle}</p>
 
+        {/* Dans l'app installée, les outils passent avant la présentation. */}
         {pdfHubHero.paragraphs.map((paragraph) => (
-          <p key={paragraph} className="mt-4 text-sm text-foreground-muted">
+          <p key={paragraph} className="mt-4 text-sm text-foreground-muted [@media(display-mode:standalone)]:hidden">
             {paragraph}
           </p>
         ))}
 
-        <div className="mt-6 flex justify-center sm:justify-start">
+        <div className="mt-6 flex justify-center sm:justify-start [@media(display-mode:standalone)]:hidden">
           <InlineTrustStrip
             points={[
               { label: trust.simple, icon: Zap },

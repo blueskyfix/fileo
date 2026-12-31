@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Logo } from "@/components/brand/logo";
 import { Container } from "@/components/layout/container";
+import { InstallApp } from "@/components/pwa/install-app";
 import { siteConfig } from "@/core/config/site";
 import { getToolsByCategory, getToolLabel, type Tool } from "@/data/tools/tools";
 import type { AppLocale } from "@/i18n/routing";
@@ -44,6 +45,7 @@ export function Footer() {
             <p className="max-w-xs text-sm text-foreground-muted">
               {description}
             </p>
+            <InstallApp />
           </div>
 
           <FooterColumn title={labels.main} tools={mainTools} locale={locale} />

@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
+import { Montserrat, Parisienne } from "next/font/google";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Container } from "@/components/layout/container";
 import { buildPageMetadata } from "@/core/seo/metadata";
 import { NewYearCard } from "@/features/new-year";
 import type { AppLocale } from "@/i18n/routing";
+
+const script = Parisienne({ variable: "--font-script", subsets: ["latin"], weight: "400" });
+const cardFace = Montserrat({
+  variable: "--font-card",
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+});
 
 type PageProps = { params: Promise<{ locale: string }> };
 
@@ -26,7 +34,7 @@ export default async function HappyNewYearPage({ params }: PageProps) {
   setRequestLocale(locale as AppLocale);
 
   return (
-    <Container className="py-12 md:py-16">
+    <Container className={`py-12 md:py-16 ${script.variable} ${cardFace.variable}`}>
       <NewYearCard />
     </Container>
   );

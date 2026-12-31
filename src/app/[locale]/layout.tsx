@@ -64,6 +64,8 @@ export async function generateMetadata({
     },
     description: defaults.description,
     metadataBase: new URL(siteConfig.url),
+    manifest: `/manifest-${locale}.webmanifest`,
+    appleWebApp: { capable: true, title: siteConfig.name },
     openGraph: {
       title: siteConfig.name,
       description: defaults.description,

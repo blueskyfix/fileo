@@ -163,32 +163,39 @@
     "downloadZip": "Télécharger le ZIP",
     "progress": "{done}/{total} images compressées"
   },
+  "Install": {
+    "title": "Vos outils PDF, toujours à portée de main",
+    "text": "Fusionnez, divisez et compressez vos PDF avec l'app FileoPDF. Gratuite et sans compte.",
+    "button": "Installer FileoPDF",
+    "ios": "Appuyez sur le bouton Partager du navigateur, puis sur « Sur l'écran d'accueil ».",
+    "android": "Ouvrez le menu ⋮ du navigateur, puis « Installer l'application » ou « Ajouter à l'écran d'accueil »."
+  },
   "NewYear": {
     "metaTitle": "Carte de bonne année gratuite à personnaliser | FileoPDF",
-    "metaDescription": "Créez une carte de bonne année à votre nom, puis partagez-la par lien ou téléchargez-la en PDF ou en image. Gratuit, sans compte.",
+    "metaDescription": "Créez une carte de bonne année à votre nom, puis partagez-la par lien ou téléchargez-la en image. Gratuit, sans compte.",
     "ogTitle": "Bonne année ! Une carte de vœux FileoPDF",
     "banner": "Souhaitez la bonne année avec une carte FileoPDF",
     "title": "Souhaitez la bonne année à vos proches",
     "subtitle": "Ajoutez un prénom et un mot, puis envoyez votre carte. Changez le prénom pour la personne suivante.",
-    "receivedTitle": "Vous avez reçu une carte",
-    "receivedSubtitle": "Gardez-la en PDF ou en image, ou envoyez vos propres vœux.",
+    "receivedTitle": "Vous avez reçu une carte.",
+    "receivedSubtitle": "Gardez-la en image.",
     "toLabel": "Pour qui ?",
     "messageLabel": "Votre message",
     "fromLabel": "Votre nom",
     "defaultMessage": "Que cette nouvelle page vous apporte la santé, la joie et de beaux projets.",
     "cardTitle": "Bonne année",
-    "toLine": "Pour {name}",
+    "toLabelOnCard": "Pour",
     "fromLine": "De la part de {name}",
     "filename": "bonne annee",
     "share": "Partager la carte",
-    "downloadPdf": "Télécharger en PDF",
-    "downloadImage": "Télécharger l'image",
+    "downloadImage": "Télécharger",
     "createOwn": "Souhaiter la bonne année à mes proches",
     "reply": "Répondre à {name}",
     "sealedFrom": "{name} vous a envoyé une carte",
     "sealed": "vous avez reçu une carte",
     "open": "Ouvrir ma carte",
     "linkCopied": "Lien copié. Collez-le dans un message.",
-    "error": "La carte n'a pas pu être créée. Rechargez la page et réessayez."
+    "error": "La carte n'a pas pu être créée. Rechargez la page et réessayez.",
+    "shareTitle": "Partagez vos vœux"
   }
 }
