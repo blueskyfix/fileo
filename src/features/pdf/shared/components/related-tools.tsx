@@ -35,6 +35,7 @@ export function RelatedTools({ title, tools }: RelatedToolsProps) {
           const Icon = tool.icon;
           return (
             <Link
+              prefetch={false}
               key={tool.href}
               href={`/${locale}${tool.href}`}
               className="group flex items-center gap-3 rounded-xl border border-border bg-elevated p-4 transition-colors hover:border-primary"

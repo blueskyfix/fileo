@@ -79,7 +79,7 @@ export function Navbar() {
             {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
 
-          <Link href={`/${locale}`} className="flex shrink-0 items-center gap-2 md:mr-0">
+          <Link prefetch={false} href={`/${locale}`} className="flex shrink-0 items-center gap-2 md:mr-0">
             <Logo />
             <span className="text-lg font-semibold tracking-tight text-foreground">
               {siteConfig.name}
@@ -89,6 +89,7 @@ export function Navbar() {
           <div ref={navRef} className="hidden flex-1 items-center justify-center gap-6 md:flex">
             {mainTools.map((tool) => (
               <Link
+                prefetch={false}
                 key={tool.slug}
                 href={`/${locale}${tool.status === "available" ? tool.href : "/pdf"}`}
                 className="relative inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium text-foreground-muted transition-colors after:absolute after:bottom-2 after:left-0 after:h-0.5 after:w-full after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 after:ease-out hover:text-foreground hover:after:scale-x-100 motion-reduce:after:transition-none"
@@ -134,6 +135,7 @@ export function Navbar() {
                 <div className="absolute left-1/2 top-full mt-2 w-64 -translate-x-1/2 rounded-xl border border-border bg-elevated p-2 shadow-md">
                   {tools.map((tool) => (
                     <Link
+                      prefetch={false}
                       key={tool.slug}
                       href={`/${locale}${tool.status === "available" ? tool.href : "/pdf"}`}
                       onClick={() => setOpenDropdown(null)}
@@ -155,6 +157,7 @@ export function Navbar() {
           <div className="hidden shrink-0 items-center gap-4 md:flex">
             <LanguageSwitcher />
             <Link
+              prefetch={false}
               href={`/${locale}/pdf`}
               className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground/90 shadow-sm transition-all hover:bg-primary-hover hover:text-primary-foreground hover:shadow-md"
             >
@@ -174,6 +177,7 @@ export function Navbar() {
             <MobileGroup label={toolCategoryLabels.organize} tools={organizeTools} locale={locale} onNavigate={() => setIsMobileMenuOpen(false)} />
 
             <Link
+              prefetch={false}
               href={`/${locale}/pdf`}
               onClick={() => setIsMobileMenuOpen(false)}
               className="flex min-h-11 items-center px-3 text-sm font-medium text-primary"
@@ -184,6 +188,7 @@ export function Navbar() {
             <LanguageSwitcher />
 
             <Link
+              prefetch={false}
               href={`/${locale}/pdf/merge-pdf`}
               onClick={() => setIsMobileMenuOpen(false)}
               className="rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-medium text-primary-foreground/90 shadow-sm transition-all hover:bg-primary-hover hover:text-primary-foreground"
@@ -230,6 +235,7 @@ function NavDropdown({
         <div className="absolute left-1/2 top-full mt-2 w-56 -translate-x-1/2 rounded-xl border border-border bg-elevated p-2 shadow-md">
           {tools.map((tool) => (
             <Link
+              prefetch={false}
               key={tool.slug}
               href={`/${locale}${tool.status === "available" ? tool.href : "/pdf"}`}
               onClick={onClose}
@@ -264,6 +270,7 @@ function MobileGroup({
       </p>
       {tools.map((tool) => (
         <Link
+          prefetch={false}
           key={tool.slug}
           href={`/${locale}${tool.status === "available" ? tool.href : "/pdf"}`}
           onClick={onNavigate}

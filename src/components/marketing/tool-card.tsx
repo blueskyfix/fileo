@@ -83,7 +83,7 @@ export async function ToolCard({
   }
 
   return (
-    <Link href={tool.href} className="block h-full">
+    <Link prefetch={false} href={tool.href} className="block h-full">
       {content}
     </Link>
   );

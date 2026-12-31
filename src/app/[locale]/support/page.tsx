@@ -89,6 +89,7 @@ export default async function SupportPage({
           <p className="text-sm text-foreground-muted">
             {c.faqPre}
             <Link
+              prefetch={false}
               href={`/${locale}/pdf/merge-pdf#faq`}
               className="text-primary hover:underline"
             >

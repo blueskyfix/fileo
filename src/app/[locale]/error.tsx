@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { captureClientError } from "@/core/monitoring/sentry-client";
 
 export default function ErrorPage({
   error,
@@ -10,7 +11,7 @@ export default function ErrorPage({
   reset: () => void;
 }) {
   useEffect(() => {
-    void import("@sentry/nextjs").then((Sentry) => Sentry.captureException(error));
+    void captureClientError(error);
   }, [error]);
 
   return (

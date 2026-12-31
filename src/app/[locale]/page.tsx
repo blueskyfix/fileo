@@ -77,6 +77,7 @@ export default async function HomePage({
       <JsonLd data={siteJsonLd} />
       {/* shortcut: bandeau affiché en permanence, à retirer fin janvier */}
       <Link
+        prefetch={false}
         href="/happy-new-year"
         className="flex min-h-11 items-center justify-center gap-2 bg-primary px-4 py-2 text-center text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
       >
@@ -100,6 +101,7 @@ export default async function HomePage({
 
         <p className="mt-8 text-center">
           <Link
+            prefetch={false}
             href="/pdf"
             className="inline-flex items-center gap-2 rounded-lg border border-border bg-elevated px-6 py-3 text-sm font-medium text-foreground transition-colors hover:bg-unelevated"
           >

@@ -70,7 +70,7 @@ export function HeroPreview() {
 
               if (isAvailable) {
                 return (
-                  <Link key={tool.slug} href={tool.href} className={className}>
+                  <Link prefetch={false} key={tool.slug} href={tool.href} className={className}>
                     {content}
                   </Link>
                 );
@@ -90,6 +90,7 @@ export function HeroPreview() {
         </div>
 
         <Link
+          prefetch={false}
           href="/pdf"
           className="mt-3 flex items-center justify-center gap-2 rounded-lg border border-border bg-surface py-2.5 text-sm font-medium text-foreground-muted transition-colors hover:bg-unelevated hover:text-foreground"
         >

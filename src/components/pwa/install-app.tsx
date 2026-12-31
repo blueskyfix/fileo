@@ -59,16 +59,30 @@ async function showPrompt(): Promise<boolean> {
   }
 }
 
-/** Bouton d'installation, avec `children` au-dessus. Rien si l'app est installée ou non installable. */
-export function InstallApp({ children }: { children?: ReactNode }) {
+export function useInstallMode() {
+  return useSyncExternalStore(subscribe, getMode, () => "none" as const);
+}
+
+/**
+ * Bouton d'installation, avec `children` au-dessus. Rien si l'app est installée ou non installable.
+ * `onPrompted` : appelé une fois l'invite du navigateur refermée.
+ */
+export function InstallApp({
+  children,
+  onPrompted,
+}: {
+  children?: ReactNode;
+  onPrompted?: () => void;
+}) {
   const t = useTranslations("Install");
-  const mode = useSyncExternalStore(subscribe, getMode, () => "none" as const);
+  const mode = useInstallMode();
   const [showSteps, setShowSteps] = useState(false);
 
   if (mode === "none") return null;
 
   async function install() {
-    if (!(await showPrompt())) setShowSteps(true);
+    if (await showPrompt()) onPrompted?.();
+    else setShowSteps(true);
   }
 
   return (

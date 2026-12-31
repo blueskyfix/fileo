@@ -9,7 +9,8 @@ import {
 
 export const OPENING_SECONDS = 5;
 
-const RISE = 0.7;
+/** Durée de montée d'une fusée, en secondes. */
+export const RISE = 0.7;
 const BLOOM = 2;
 const SPARKS = 110;
 const TRAIL = 6;
@@ -23,7 +24,7 @@ interface Shell {
   colors: [string, string];
 }
 
-const shells: Shell[] = [
+export const shells: Shell[] = [
   { x: 540, y: 430, start: 0, radius: 400, colors: ["#ffffff", "#7fb0ff"] },
   { x: 250, y: 330, start: 0.45, radius: 300, colors: ["#7fb0ff", "#2666eb"] },
   { x: 830, y: 300, start: 0.75, radius: 340, colors: ["#ffffff", "#4f8bff"] },

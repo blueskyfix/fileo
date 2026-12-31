@@ -58,6 +58,7 @@ export function Footer() {
               {legalLinks.map((link) => (
                 <li key={link.href}>
                   <Link
+                    prefetch={false}
                     href={`/${locale}${link.href}`}
                     className="text-base font-medium text-foreground-muted transition-colors hover:text-foreground"
                   >
@@ -95,6 +96,7 @@ function FooterColumn({
         {tools.map((tool) => (
           <li key={tool.slug}>
             <Link
+              prefetch={false}
               href={`/${locale}${tool.href}`}
               className="text-base font-medium text-foreground-muted transition-colors hover:text-foreground"
             >

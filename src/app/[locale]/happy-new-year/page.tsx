@@ -34,7 +34,7 @@ export default async function HappyNewYearPage({ params }: PageProps) {
   setRequestLocale(locale as AppLocale);
 
   return (
-    <Container className={`py-12 md:py-16 ${script.variable} ${cardFace.variable}`}>
+    <Container className={`py-6 md:py-16 ${script.variable} ${cardFace.variable}`}>
       <NewYearCard />
     </Container>
   );

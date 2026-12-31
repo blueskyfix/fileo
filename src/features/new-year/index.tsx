@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useTranslations } from "next-intl";
-import { Download, Reply, Share2, Sparkles } from "lucide-react";
-import { InstallApp } from "@/components/pwa/install-app";
+import { ArrowLeft, Download, Reply, Share2, Sparkles } from "lucide-react";
+import { InstallApp, useInstallMode } from "@/components/pwa/install-app";
 import { sanitizeFilename } from "@/core/utils/sanitize-filename";
 import {
   cardFromHash,
@@ -16,6 +16,7 @@ import {
 } from "./lib/card";
 import { CARD_HEIGHT, CARD_WIDTH, drawCard } from "./lib/draw-card";
 import { drawOpening, OPENING_SECONDS } from "./lib/draw-opening";
+import { scheduleFireworks } from "./lib/fireworks-sound";
 
 const fieldClass =
   "mt-1.5 w-full rounded-lg border border-border bg-elevated px-3 py-2.5 text-base text-foreground";
@@ -49,16 +50,22 @@ export function NewYearCard() {
   const tInstall = useTranslations("Install");
   const defaultMessage = t("defaultMessage");
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const audioRef = useRef<AudioContext | null>(null);
+  const installDialogRef = useRef<HTMLDialogElement>(null);
+  const installMode = useInstallMode();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [card, setCard] = useState<Card>({ to: "", from: "", message: defaultMessage });
   const [phase, setPhase] = useState<Phase>("create");
+  /** Carte reçue, gardée pour y revenir depuis le formulaire. */
+  const [received, setReceived] = useState<Card | null>(null);
   const [status, setStatus] = useState("");
 
   useEffect(() => {
     function openFromLink() {
-      const received = cardFromHash(window.location.hash, defaultMessage);
-      if (!received) return;
-      setCard(received);
+      const linkedCard = cardFromHash(window.location.hash, defaultMessage);
+      if (!linkedCard) return;
+      setCard(linkedCard);
+      setReceived(linkedCard);
       setPhase("sealed");
       // Les scripts d'analyse lisent l'URL complète : on retire les prénoms et le message.
       window.history.replaceState(null, "", window.location.pathname);
@@ -92,6 +99,8 @@ export function NewYearCard() {
           finish();
           return;
         }
+        const audio = audioRef.current;
+        if (audio) scheduleFireworks(audio);
         const start = performance.now();
         const play = () => {
           const seconds = (performance.now() - start) / 1000;
@@ -112,6 +121,10 @@ export function NewYearCard() {
     return () => {
       isStale = true;
       cancelAnimationFrame(frame);
+      if (phase === "opening") {
+        void audioRef.current?.close().catch(() => {});
+        audioRef.current = null;
+      }
     };
   }, [phase, card.message, to, toLabel, fromLine, title, t]);
 
@@ -159,24 +172,34 @@ export function NewYearCard() {
   }
 
   function open() {
+    // Le son doit être créé pendant le clic. S'il est indisponible, la carte s'ouvre sans lui.
+    try {
+      audioRef.current = new AudioContext();
+    } catch {
+      audioRef.current = null;
+    }
     setPhase("opening");
     canvasRef.current?.focus();
   }
 
-  /** Le destinataire devient l'expéditeur : son prénom est déjà connu. */
-  function startOwn(to: string) {
+  function showView(nextCard: Card, nextPhase: Phase) {
     // Le titre change de place entre les deux vues : il doit exister avant de recevoir le focus.
     flushSync(() => {
-      setCard({ to, from: card.to, message: defaultMessage });
-      setPhase("create");
+      setCard(nextCard);
+      setPhase(nextPhase);
       setStatus("");
     });
     window.scrollTo(0, 0);
     headingRef.current?.focus({ preventScroll: true });
   }
 
+  /** Le destinataire devient l'expéditeur : son prénom est déjà connu. */
+  function startOwn(to: string) {
+    showView({ to, from: card.to, message: defaultMessage }, "create");
+  }
+
   const cardView = (
-    <div className="relative mx-auto w-full max-w-md overflow-hidden rounded-xl border border-border shadow-md">
+    <div className="relative overflow-hidden border-border shadow-md max-sm:-mx-4 sm:mx-auto sm:w-full sm:max-w-md sm:rounded-xl sm:border md:max-w-lg">
       <canvas
         ref={canvasRef}
         width={CARD_WIDTH}
@@ -209,13 +232,14 @@ export function NewYearCard() {
   const headingClass = "font-bold leading-tight text-foreground focus:outline-none";
 
   if (phase !== "create") {
-    const hiddenUntilOpen = phase === "open" ? "" : "invisible";
+    // Pendant l'animation, la place est réservée pour que la carte ne bouge pas à la fin.
+    const hiddenUntilOpen = { sealed: "hidden", opening: "invisible", open: "" }[phase];
     return (
-      <div className="mx-auto max-w-md">
-        <h1 ref={headingRef} tabIndex={-1} className={`text-3xl md:text-4xl ${headingClass}`}>
+      <div className="mx-auto max-w-md md:max-w-lg">
+        <h1 ref={headingRef} tabIndex={-1} className={`mb-4 text-2xl sm:text-3xl md:text-4xl ${headingClass}`}>
           {t("receivedTitle")}
         </h1>
-        <div className={`mb-5 mt-3 flex items-center justify-between gap-3 ${hiddenUntilOpen}`}>
+        <div className={`mb-4 flex items-center justify-between gap-3 ${hiddenUntilOpen}`}>
           <p className="text-base text-foreground-muted">{t("receivedSubtitle")}</p>
           <button type="button" className={`shrink-0 ${secondaryButtonClass}`} onClick={download}>
             <Download className="h-4 w-4" aria-hidden="true" />
@@ -226,10 +250,20 @@ export function NewYearCard() {
         {cardView}
 
         <div className={hiddenUntilOpen}>
+          <h2 className="mt-5 text-2xl font-bold text-foreground">{t("shareTitle")}</h2>
+          <button
+            type="button"
+            className={`mt-3 w-full justify-center ${primaryButtonClass}`}
+            onClick={() =>
+              installMode === "none" ? startOwn("") : installDialogRef.current?.showModal()
+            }
+          >
+            {t("createOwn")}
+          </button>
           {card.from && (
             <button
               type="button"
-              className={`mt-5 w-full justify-center ${primaryButtonClass}`}
+              className={`mt-3 w-full justify-center ${secondaryButtonClass}`}
               onClick={() => startOwn(card.from)}
             >
               <Reply className="h-4 w-4" aria-hidden="true" />
@@ -238,20 +272,33 @@ export function NewYearCard() {
           )}
           {statusLine}
 
-          <h2 className="mt-6 text-2xl font-bold text-foreground">{t("shareTitle")}</h2>
-          <button
-            type="button"
-            className={`mt-3 w-full justify-center ${card.from ? secondaryButtonClass : primaryButtonClass}`}
-            onClick={() => startOwn("")}
-          >
-            {t("createOwn")}
-          </button>
-
           <InstallApp>
             <h2 className="mt-10 text-2xl font-bold text-foreground">{tInstall("title")}</h2>
             <p className="mb-4 mt-2 text-base text-foreground-muted">{tInstall("text")}</p>
           </InstallApp>
         </div>
+
+        {/* Quelle que soit la façon de la fermer (Échap comprise), la modale mène à la création. */}
+        <dialog
+          ref={installDialogRef}
+          aria-labelledby="install-dialog-title"
+          onClose={() => startOwn("")}
+          className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl border border-border bg-elevated p-7 text-center text-foreground shadow-lg backdrop:bg-foreground/60"
+        >
+          <InstallApp onPrompted={() => installDialogRef.current?.close()}>
+            <h2 id="install-dialog-title" className="text-2xl font-bold">
+              {tInstall("dialogTitle")}
+            </h2>
+            <p className="mb-5 mt-2 text-base text-foreground-muted">{tInstall("dialogText")}</p>
+          </InstallApp>
+          <button
+            type="button"
+            className="mt-2 min-h-11 px-4 text-sm font-medium text-foreground-muted underline hover:text-foreground"
+            onClick={() => installDialogRef.current?.close()}
+          >
+            {tInstall("skip")}
+          </button>
+        </dialog>
       </div>
     );
   }
@@ -259,6 +306,16 @@ export function NewYearCard() {
   return (
     <div className="grid gap-10 md:grid-cols-2 md:items-start">
       <div>
+        {received && (
+          <button
+            type="button"
+            className="-ml-2 mb-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-foreground-muted transition-colors hover:text-foreground"
+            onClick={() => showView(received, "open")}
+          >
+            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+            {t("back")}
+          </button>
+        )}
         <h1 ref={headingRef} tabIndex={-1} className={`text-4xl md:text-5xl ${headingClass}`}>
           {t("title")}
         </h1>
@@ -297,16 +354,10 @@ export function NewYearCard() {
           </label>
         </div>
 
-        <div className="mt-8 flex flex-wrap gap-3">
-          <button type="button" className={primaryButtonClass} onClick={share}>
-            <Share2 className="h-4 w-4" aria-hidden="true" />
-            {t("share")}
-          </button>
-          <button type="button" className={secondaryButtonClass} onClick={download}>
-            <Download className="h-4 w-4" aria-hidden="true" />
-            {t("downloadImage")}
-          </button>
-        </div>
+        <button type="button" className={`mt-8 ${primaryButtonClass}`} onClick={share}>
+          <Share2 className="h-4 w-4" aria-hidden="true" />
+          {t("share")}
+        </button>
         {statusLine}
       </div>
 
