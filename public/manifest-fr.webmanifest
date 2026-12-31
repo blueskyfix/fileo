@@ -4,7 +4,7 @@
   "short_name": "FileoPDF",
   "description": "Fusionnez, divisez, compressez et convertissez vos PDF gratuitement.",
   "lang": "fr",
-  "start_url": "/fr/pdf",
+  "start_url": "/fr/pdf?source=app",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",

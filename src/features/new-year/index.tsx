@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, Download, Reply, Share2, Sparkles } from "lucide-react";
 import { InstallApp, useInstallMode } from "@/components/pwa/install-app";
+import { trackEvent } from "@/core/config/analytics";
 import { sanitizeFilename } from "@/core/utils/sanitize-filename";
 import {
   cardFromHash,
@@ -153,11 +154,17 @@ export function NewYearCard() {
     }
   }
 
+  /** Aucun prénom ni message dans la mesure, seulement d'où vient la personne. */
+  function trackShare() {
+    trackEvent("card_shared", { origin: received ? "received_card" : "direct" });
+  }
+
   async function share() {
     const url = `${window.location.origin}${window.location.pathname}${cardToHash(card, defaultMessage)}`;
     if (navigator.share) {
       try {
         await navigator.share({ title, url });
+        trackShare();
         return;
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") return;
@@ -165,6 +172,7 @@ export function NewYearCard() {
     }
     try {
       await navigator.clipboard.writeText(url);
+      trackShare();
       setStatus(t("linkCopied"));
     } catch {
       setStatus(url);
@@ -172,6 +180,7 @@ export function NewYearCard() {
   }
 
   function open() {
+    trackEvent("card_opened");
     // Le son doit être créé pendant le clic. S'il est indisponible, la carte s'ouvre sans lui.
     try {
       audioRef.current = new AudioContext();

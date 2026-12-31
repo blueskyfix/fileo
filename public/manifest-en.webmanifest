@@ -4,7 +4,7 @@
   "short_name": "FileoPDF",
   "description": "Merge, split, compress and convert your PDFs for free.",
   "lang": "en",
-  "start_url": "/en/pdf",
+  "start_url": "/en/pdf?source=app",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",

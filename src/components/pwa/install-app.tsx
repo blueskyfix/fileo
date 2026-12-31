@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Download } from "lucide-react";
+import { trackEvent } from "@/core/config/analytics";
 
 type InstallMode = "none" | "prompt" | "ios" | "android";
 type InstallPromptEvent = Event & { prompt: () => Promise<unknown> };
@@ -21,6 +22,7 @@ if (typeof window !== "undefined") {
   });
   window.addEventListener("appinstalled", () => {
     isInstalled = true;
+    trackEvent("app_installed");
     notify();
   });
 }
@@ -81,6 +83,7 @@ export function InstallApp({
   if (mode === "none") return null;
 
   async function install() {
+    trackEvent("app_install_clicked", { mode });
     if (await showPrompt()) onPrompted?.();
     else setShowSteps(true);
   }
