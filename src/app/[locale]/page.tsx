@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
-import { Lock, UserX, Gift } from "lucide-react";
+import { ArrowRight, Lock, UserX, Gift } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import { Container } from "@/components/layout/container";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Hero } from "@/components/marketing/hero";
@@ -46,6 +47,7 @@ export default async function HomePage({
   const { homeToolsSection, homeWhyPoints } = await loadContent(
     locale as AppLocale,
   );
+  const t = await getTranslations({ locale: locale as AppLocale, namespace: "NewYear" });
   const availableTools = tools.filter((tool) => tool.status === "available");
 
   const siteJsonLd = {
@@ -73,6 +75,14 @@ export default async function HomePage({
   return (
     <>
       <JsonLd data={siteJsonLd} />
+      {/* shortcut: bandeau affiché en permanence, à retirer fin janvier */}
+      <Link
+        href="/happy-new-year"
+        className="flex min-h-11 items-center justify-center gap-2 bg-primary px-4 py-2 text-center text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
+      >
+        {t("banner")}
+        <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+      </Link>
       <Container>
         <Hero locale={locale as AppLocale} />
       </Container>

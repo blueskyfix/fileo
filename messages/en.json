@@ -162,5 +162,33 @@
     "compress": "{count, plural, one {Compress # image} other {Compress # images}}",
     "downloadZip": "Download ZIP",
     "progress": "{done}/{total} images compressed"
+  },
+  "NewYear": {
+    "metaTitle": "Free personalized New Year card | FileoPDF",
+    "metaDescription": "Create a New Year card with your own message, then share it with a link or download it as a PDF or image. Free, no account.",
+    "ogTitle": "Happy New Year! A FileoPDF greeting card",
+    "banner": "Say Happy New Year with a FileoPDF card",
+    "title": "Wish someone a Happy New Year",
+    "subtitle": "Add a name and a few words, then send your card. Change the name for the next person.",
+    "receivedTitle": "You received a card",
+    "receivedSubtitle": "Keep it as a PDF or image, or send wishes of your own.",
+    "toLabel": "Who is it for?",
+    "messageLabel": "Your message",
+    "fromLabel": "Your name",
+    "defaultMessage": "May this new page bring you health, joy and great projects.",
+    "cardTitle": "Happy New Year",
+    "toLine": "For {name}",
+    "fromLine": "From {name}",
+    "filename": "happy new year",
+    "share": "Share the card",
+    "downloadPdf": "Download PDF",
+    "downloadImage": "Download image",
+    "createOwn": "Send New Year wishes to my friends",
+    "reply": "Reply to {name}",
+    "sealedFrom": "{name} sent you a card",
+    "sealed": "you received a card",
+    "open": "Open my card",
+    "linkCopied": "Link copied. Paste it into a message.",
+    "error": "The card could not be created. Reload the page and try again."
   }
 }

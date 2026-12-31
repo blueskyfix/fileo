@@ -162,5 +162,33 @@
     "compress": "{count, plural, one {Compresser # image} other {Compresser # images}}",
     "downloadZip": "Télécharger le ZIP",
     "progress": "{done}/{total} images compressées"
+  },
+  "NewYear": {
+    "metaTitle": "Carte de bonne année gratuite à personnaliser | FileoPDF",
+    "metaDescription": "Créez une carte de bonne année à votre nom, puis partagez-la par lien ou téléchargez-la en PDF ou en image. Gratuit, sans compte.",
+    "ogTitle": "Bonne année ! Une carte de vœux FileoPDF",
+    "banner": "Souhaitez la bonne année avec une carte FileoPDF",
+    "title": "Souhaitez la bonne année à vos proches",
+    "subtitle": "Ajoutez un prénom et un mot, puis envoyez votre carte. Changez le prénom pour la personne suivante.",
+    "receivedTitle": "Vous avez reçu une carte",
+    "receivedSubtitle": "Gardez-la en PDF ou en image, ou envoyez vos propres vœux.",
+    "toLabel": "Pour qui ?",
+    "messageLabel": "Votre message",
+    "fromLabel": "Votre nom",
+    "defaultMessage": "Que cette nouvelle page vous apporte la santé, la joie et de beaux projets.",
+    "cardTitle": "Bonne année",
+    "toLine": "Pour {name}",
+    "fromLine": "De la part de {name}",
+    "filename": "bonne annee",
+    "share": "Partager la carte",
+    "downloadPdf": "Télécharger en PDF",
+    "downloadImage": "Télécharger l'image",
+    "createOwn": "Souhaiter la bonne année à mes proches",
+    "reply": "Répondre à {name}",
+    "sealedFrom": "{name} vous a envoyé une carte",
+    "sealed": "vous avez reçu une carte",
+    "open": "Ouvrir ma carte",
+    "linkCopied": "Lien copié. Collez-le dans un message.",
+    "error": "La carte n'a pas pu être créée. Rechargez la page et réessayez."
   }
 }

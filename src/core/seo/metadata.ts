@@ -10,6 +10,8 @@ interface PageMetadataInput {
   description: string;
   ogTitle?: string;
   ogDescription?: string;
+  /** Image de partage 1200 x 630, celle du site par défaut. */
+  ogImage?: string;
 }
 
 const ogLocales: Record<AppLocale, string> = { fr: "fr_FR", en: "en_US" };
@@ -28,10 +30,11 @@ export function buildPageMetadata({
   description,
   ogTitle = title,
   ogDescription = description,
+  ogImage = siteConfig.ogImage,
 }: PageMetadataInput): Metadata {
   const url = `${siteConfig.url}/${locale}${path}`;
   const image = {
-    url: siteConfig.ogImage,
+    url: ogImage,
     width: 1200,
     height: 630,
     alt: ogTitle,
@@ -62,7 +65,7 @@ export function buildPageMetadata({
       card: "summary_large_image",
       title: ogTitle,
       description: ogDescription,
-      images: [siteConfig.ogImage],
+      images: [ogImage],
     },
   };
 }
