@@ -263,9 +263,14 @@ export function NewYearCard() {
           <button
             type="button"
             className={`mt-3 w-full justify-center ${primaryButtonClass}`}
-            onClick={() =>
-              installMode === "none" ? startOwn("") : installDialogRef.current?.showModal()
-            }
+            onClick={() => {
+              if (installMode === "none") {
+                startOwn("");
+                return;
+              }
+              trackEvent("app_install_offered", { mode: installMode });
+              installDialogRef.current?.showModal();
+            }}
           >
             {t("createOwn")}
           </button>
@@ -294,7 +299,7 @@ export function NewYearCard() {
           onClose={() => startOwn("")}
           className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl border border-border bg-elevated p-7 text-center text-foreground shadow-lg backdrop:bg-foreground/60"
         >
-          <InstallApp onPrompted={() => installDialogRef.current?.close()}>
+          <InstallApp stepsFirst onPrompted={() => installDialogRef.current?.close()}>
             <h2 id="install-dialog-title" className="text-2xl font-bold">
               {tInstall("dialogTitle")}
             </h2>

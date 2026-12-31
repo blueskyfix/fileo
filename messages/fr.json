@@ -170,7 +170,11 @@
     "dialogTitle": "Emportez FileoPDF avec vous",
     "dialogText": "Avant d'écrire votre carte, installez l'app gratuite pour fusionner, diviser et compresser vos PDF.",
     "skip": "Continuer vers ma carte",
-    "ios": "Appuyez sur le bouton Partager du navigateur, puis sur « Sur l'écran d'accueil ».",
+    "iosShare": "Appuyez sur « Partager »",
+    "iosShareHint": "Bouton absent ? Appuyez d'abord sur « ••• ».",
+    "iosHome": "Choisissez « Sur l'écran d'accueil »",
+    "iosHomeHint": "Faites défiler la liste si besoin.",
+    "iosAdd": "Appuyez sur « Ajouter »",
     "android": "Ouvrez le menu ⋮ du navigateur, puis « Installer l'application » ou « Ajouter à l'écran d'accueil »."
   },
   "NewYear": {

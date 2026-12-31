@@ -170,7 +170,11 @@
     "dialogTitle": "Take FileoPDF with you",
     "dialogText": "Before you write your card, install the free app to merge, split and compress your PDFs.",
     "skip": "Continue to my card",
-    "ios": "Tap the browser's Share button, then “Add to Home Screen”.",
+    "iosShare": "Tap “Share”",
+    "iosShareHint": "Can't see it? Tap “•••” first.",
+    "iosHome": "Choose “Add to Home Screen”",
+    "iosHomeHint": "Scroll down the list if needed.",
+    "iosAdd": "Tap “Add”",
     "android": "Open the browser's ⋮ menu, then “Install app” or “Add to Home screen”."
   },
   "NewYear": {
