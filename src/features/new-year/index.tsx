@@ -1,32 +1,27 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, Download, Reply, Share2, Sparkles } from "lucide-react";
 import { InstallApp, useInstallMode } from "@/components/pwa/install-app";
 import { trackEvent } from "@/core/config/analytics";
 import { sanitizeFilename } from "@/core/utils/sanitize-filename";
+import { Link } from "@/i18n/navigation";
+import { CardFields } from "./components/card-fields";
+import { primaryButtonClass, secondaryButtonClass } from "./lib/button-classes";
 import {
   cardFromHash,
   cardToHash,
   formatCountdown,
   greetingYear,
-  MAX_MESSAGE,
-  MAX_NAME,
   secondsUntilOpen,
   type Card,
 } from "./lib/card";
 import { BLUE_PALETTE, CARD_HEIGHT, CARD_WIDTH, drawCard, surprisePalette } from "./lib/draw-card";
 import { drawOpening, OPENING_SECONDS } from "./lib/draw-opening";
 import { scheduleFireworks } from "./lib/fireworks-sound";
-
-const fieldClass =
-  "mt-1.5 w-full rounded-lg border border-border bg-elevated px-3 py-2.5 text-base text-foreground";
-const secondaryButtonClass =
-  "inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-elevated px-5 py-3 text-sm font-medium text-foreground transition-colors hover:bg-unelevated";
-const primaryButtonClass =
-  "inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover";
+import { useNow } from "./lib/use-now";
 
 /** Carte verrouillée reçue : l'URL est nettoyée, elle doit survivre à un rechargement avant minuit. */
 const PENDING_KEY = "new-year-card";
@@ -40,42 +35,6 @@ function pendingHash(action: "read" | "clear" | { save: string }): string {
     // Stockage bloqué : le lien reçu permet toujours de revenir.
   }
   return "";
-}
-
-function subscribeToClock(onTick: () => void) {
-  const timer = setInterval(onTick, 1000);
-  return () => clearInterval(timer);
-}
-
-/** null au rendu serveur, qui ne connaît pas l'heure du téléphone. */
-function useNow(): Date | null {
-  const seconds = useSyncExternalStore(
-    subscribeToClock,
-    () => Math.floor(Date.now() / 1000),
-    () => 0,
-  );
-  return seconds ? new Date(seconds * 1000) : null;
-}
-
-/** Proposé seulement quand le 1er janvier souhaité est encore à venir. */
-function MidnightOption({ openYear, onChange }: { openYear: number; onChange: (openYear: number) => void }) {
-  const t = useTranslations("NewYear");
-  const now = useNow();
-  if (!now || !secondsUntilOpen(greetingYear(now), now)) return null;
-  return (
-    <label className="flex cursor-pointer items-start gap-3 text-sm font-medium text-foreground">
-      <input
-        type="checkbox"
-        className="mt-0.5 h-5 w-5 shrink-0 accent-primary"
-        checked={openYear > 0}
-        onChange={(event) => onChange(event.target.checked ? greetingYear(now) : 0)}
-      />
-      <span>
-        {t("midnightLabel")}
-        <span className="mt-1 block font-normal text-foreground-muted">{t("midnightHint")}</span>
-      </span>
-    </label>
-  );
 }
 
 /** Bouton d'ouverture, remplacé par un compte à rebours tant que la carte est verrouillée. */
@@ -427,37 +386,7 @@ export function NewYearCard() {
         <p className="mt-4 text-lg text-foreground-muted">{t("subtitle")}</p>
 
         <div className="mt-8 flex flex-col gap-5">
-          <label className="text-sm font-medium text-foreground">
-            {t("toLabel")}
-            <input
-              className={fieldClass}
-              value={card.to}
-              maxLength={MAX_NAME}
-              autoComplete="off"
-              onChange={(event) => update({ to: event.target.value })}
-            />
-          </label>
-          <label className="text-sm font-medium text-foreground">
-            {t("messageLabel")}
-            <textarea
-              className={fieldClass}
-              rows={3}
-              value={card.message}
-              maxLength={MAX_MESSAGE}
-              onChange={(event) => update({ message: event.target.value })}
-            />
-          </label>
-          <label className="text-sm font-medium text-foreground">
-            {t("fromLabel")}
-            <input
-              className={fieldClass}
-              value={card.from}
-              maxLength={MAX_NAME}
-              autoComplete="name"
-              onChange={(event) => update({ from: event.target.value })}
-            />
-          </label>
-          <MidnightOption openYear={card.openYear} onChange={(openYear) => update({ openYear })} />
+          <CardFields card={card} onChange={update} />
         </div>
 
         <button type="button" className={`mt-8 ${primaryButtonClass}`} onClick={share}>
@@ -466,6 +395,13 @@ export function NewYearCard() {
         </button>
         <p className="mt-3 text-sm text-foreground-muted">{t("colorHint")}</p>
         {statusLine}
+        <Link
+          href="/happy-new-year/cards"
+          prefetch={false}
+          className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline"
+        >
+          {t("listLink")}
+        </Link>
       </div>
 
       {cardView}

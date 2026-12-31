@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/word", priority: 0.8, frequency: "weekly" as const },
     { path: "/image", priority: 0.8, frequency: "weekly" as const },
     { path: "/happy-new-year", priority: 0.6, frequency: "yearly" as const },
+    { path: "/happy-new-year/cards", priority: 0.6, frequency: "yearly" as const },
     { path: "/about", priority: 0.5, frequency: "monthly" as const },
     { path: "/privacy", priority: 0.3, frequency: "yearly" as const },
     { path: "/terms", priority: 0.3, frequency: "yearly" as const },
