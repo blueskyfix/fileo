@@ -2,6 +2,8 @@ export interface Card {
   to: string;
   from: string;
   message: string;
+  /** La carte reste fermée jusqu'au 1er janvier de cette année. 0 : ouverte tout de suite. */
+  openYear: number;
 }
 
 export const MAX_NAME = 40;
@@ -12,13 +14,26 @@ export function greetingYear(date: Date): number {
   return date.getFullYear() + (date.getMonth() >= 6 ? 1 : 0);
 }
 
+/** Secondes avant minuit, à l'heure du téléphone. 0 : la carte peut s'ouvrir. */
+export function secondsUntilOpen(openYear: number, now: Date): number {
+  if (!openYear) return 0;
+  return Math.max(0, Math.ceil((new Date(openYear, 0, 1).getTime() - now.getTime()) / 1000));
+}
+
+export function formatCountdown(seconds: number): string {
+  return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+    .map((part) => String(part).padStart(2, "0"))
+    .join(":");
+}
+
 /**
  * La carte voyage dans le fragment (#...) : le navigateur ne l'envoie pas au serveur.
  * Le message par défaut est omis, pour un lien court : #to=Amina&from=Horatio
  */
-export function cardToHash({ to, from, message }: Card, defaultMessage: string): string {
+export function cardToHash({ to, from, message, openYear }: Card, defaultMessage: string): string {
   const params = new URLSearchParams({ to: to.trim(), from: from.trim() });
   if (message !== defaultMessage) params.set("message", message);
+  if (openYear) params.set("open", String(openYear));
   return `#${params}`;
 }
 
@@ -28,9 +43,11 @@ export function cardFromHash(hash: string, defaultMessage: string): Card | null 
   if (!["to", "from", "message"].some((key) => params.get(key))) return null;
 
   const read = (key: string, max: number) => (params.get(key) ?? "").trim().slice(0, max);
+  const openYear = read("open", 5);
   return {
     to: read("to", MAX_NAME),
     from: read("from", MAX_NAME),
     message: params.has("message") ? read("message", MAX_MESSAGE) : defaultMessage,
+    openYear: /^20\d\d$/.test(openYear) ? Number(openYear) : 0,
   };
 }

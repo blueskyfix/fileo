@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, Download, Reply, Share2, Sparkles } from "lucide-react";
@@ -10,12 +10,14 @@ import { sanitizeFilename } from "@/core/utils/sanitize-filename";
 import {
   cardFromHash,
   cardToHash,
+  formatCountdown,
   greetingYear,
   MAX_MESSAGE,
   MAX_NAME,
+  secondsUntilOpen,
   type Card,
 } from "./lib/card";
-import { CARD_HEIGHT, CARD_WIDTH, drawCard } from "./lib/draw-card";
+import { BLUE_PALETTE, CARD_HEIGHT, CARD_WIDTH, drawCard, surprisePalette } from "./lib/draw-card";
 import { drawOpening, OPENING_SECONDS } from "./lib/draw-opening";
 import { scheduleFireworks } from "./lib/fireworks-sound";
 
@@ -25,6 +27,85 @@ const secondaryButtonClass =
   "inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-elevated px-5 py-3 text-sm font-medium text-foreground transition-colors hover:bg-unelevated";
 const primaryButtonClass =
   "inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover";
+
+/** Carte verrouillée reçue : l'URL est nettoyée, elle doit survivre à un rechargement avant minuit. */
+const PENDING_KEY = "new-year-card";
+
+function pendingHash(action: "read" | "clear" | { save: string }): string {
+  try {
+    if (action === "read") return sessionStorage.getItem(PENDING_KEY) ?? "";
+    if (action === "clear") sessionStorage.removeItem(PENDING_KEY);
+    else sessionStorage.setItem(PENDING_KEY, action.save);
+  } catch {
+    // Stockage bloqué : le lien reçu permet toujours de revenir.
+  }
+  return "";
+}
+
+function subscribeToClock(onTick: () => void) {
+  const timer = setInterval(onTick, 1000);
+  return () => clearInterval(timer);
+}
+
+/** null au rendu serveur, qui ne connaît pas l'heure du téléphone. */
+function useNow(): Date | null {
+  const seconds = useSyncExternalStore(
+    subscribeToClock,
+    () => Math.floor(Date.now() / 1000),
+    () => 0,
+  );
+  return seconds ? new Date(seconds * 1000) : null;
+}
+
+/** Proposé seulement quand le 1er janvier souhaité est encore à venir. */
+function MidnightOption({ openYear, onChange }: { openYear: number; onChange: (openYear: number) => void }) {
+  const t = useTranslations("NewYear");
+  const now = useNow();
+  if (!now || !secondsUntilOpen(greetingYear(now), now)) return null;
+  return (
+    <label className="flex cursor-pointer items-start gap-3 text-sm font-medium text-foreground">
+      <input
+        type="checkbox"
+        className="mt-0.5 h-5 w-5 shrink-0 accent-primary"
+        checked={openYear > 0}
+        onChange={(event) => onChange(event.target.checked ? greetingYear(now) : 0)}
+      />
+      <span>
+        {t("midnightLabel")}
+        <span className="mt-1 block font-normal text-foreground-muted">{t("midnightHint")}</span>
+      </span>
+    </label>
+  );
+}
+
+/** Bouton d'ouverture, remplacé par un compte à rebours tant que la carte est verrouillée. */
+function OpenCard({ openYear, onOpen, onCreate }: { openYear: number; onOpen: () => void; onCreate: () => void }) {
+  const t = useTranslations("NewYear");
+  const now = useNow();
+  const seconds = now ? secondsUntilOpen(openYear, now) : 0;
+  if (!seconds) {
+    return (
+      <button type="button" className={primaryButtonClass} onClick={onOpen}>
+        <Sparkles className="h-4 w-4" aria-hidden="true" />
+        {t("open")}
+      </button>
+    );
+  }
+  return (
+    <>
+      <div className="text-white">
+        <p className="text-base">{t("opensIn")}</p>
+        <p role="timer" className="mt-1 text-5xl font-bold tabular-nums">
+          {formatCountdown(seconds)}
+        </p>
+        <p className="mt-3 text-sm">{t("comeBack")}</p>
+      </div>
+      <button type="button" className={secondaryButtonClass} onClick={onCreate}>
+        {t("createOwn")}
+      </button>
+    </>
+  );
+}
 
 /** create : formulaire. Carte reçue : sealed (à ouvrir), opening (animation), open. */
 type Phase = "create" | "sealed" | "opening" | "open";
@@ -55,25 +136,28 @@ export function NewYearCard() {
   const installDialogRef = useRef<HTMLDialogElement>(null);
   const installMode = useInstallMode();
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const [card, setCard] = useState<Card>({ to: "", from: "", message: defaultMessage });
+  const [card, setCard] = useState<Card>({ to: "", from: "", message: defaultMessage, openYear: 0 });
   const [phase, setPhase] = useState<Phase>("create");
   /** Carte reçue, gardée pour y revenir depuis le formulaire. */
   const [received, setReceived] = useState<Card | null>(null);
   const [status, setStatus] = useState("");
 
   useEffect(() => {
-    function openFromLink() {
-      const linkedCard = cardFromHash(window.location.hash, defaultMessage);
-      if (!linkedCard) return;
+    function openFromLink(hash: string) {
+      const linkedCard = cardFromHash(hash, defaultMessage);
+      if (!linkedCard) return false;
+      if (secondsUntilOpen(linkedCard.openYear, new Date())) pendingHash({ save: hash });
       setCard(linkedCard);
       setReceived(linkedCard);
       setPhase("sealed");
       // Les scripts d'analyse lisent l'URL complète : on retire les prénoms et le message.
       window.history.replaceState(null, "", window.location.pathname);
+      return true;
     }
-    openFromLink();
-    window.addEventListener("hashchange", openFromLink);
-    return () => window.removeEventListener("hashchange", openFromLink);
+    const onHashChange = () => void openFromLink(window.location.hash);
+    if (!openFromLink(window.location.hash)) openFromLink(pendingHash("read"));
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
   }, [defaultMessage]);
 
   const to = card.to.trim();
@@ -89,7 +173,11 @@ export function NewYearCard() {
     const year = greetingYear(new Date());
     const text = { toLabel, to, title, year, message: card.message.trim(), from: fromLine };
     loadAssets(canvas, `${Object.values(text).join("")}“”fileopdf.com`)
-      .then((assets) => {
+      .then((loaded) => {
+        // La couleur est une surprise : l'aperçu du formulaire reste bleu.
+        const palette =
+          phase === "create" ? BLUE_PALETTE : surprisePalette([to, card.from, card.message].join("\n"));
+        const assets = { ...loaded, palette };
         const ctx = canvas.getContext("2d");
         if (isStale || !ctx) return;
         const finish = () => {
@@ -127,7 +215,7 @@ export function NewYearCard() {
         audioRef.current = null;
       }
     };
-  }, [phase, card.message, to, toLabel, fromLine, title, t]);
+  }, [phase, card.message, card.from, to, toLabel, fromLine, title, t]);
 
   function update(patch: Partial<Card>) {
     setCard((previous) => ({ ...previous, ...patch }));
@@ -181,6 +269,9 @@ export function NewYearCard() {
 
   function open() {
     trackEvent("card_opened");
+    pendingHash("clear");
+    // Déverrouillée : le retour depuis le formulaire montrera la carte ouverte.
+    setReceived({ ...card, openYear: 0 });
     // Le son doit être créé pendant le clic. S'il est indisponible, la carte s'ouvre sans lui.
     try {
       audioRef.current = new AudioContext();
@@ -204,7 +295,17 @@ export function NewYearCard() {
 
   /** Le destinataire devient l'expéditeur : son prénom est déjà connu. */
   function startOwn(to: string) {
-    showView({ to, from: card.to, message: defaultMessage }, "create");
+    showView({ to, from: card.to, message: defaultMessage, openYear: 0 }, "create");
+  }
+
+  /** Propose d'abord d'installer l'application, quand c'est possible. */
+  function createOwn() {
+    if (installMode === "none") {
+      startOwn("");
+      return;
+    }
+    trackEvent("app_install_offered", { mode: installMode });
+    installDialogRef.current?.showModal();
   }
 
   const cardView = (
@@ -225,10 +326,7 @@ export function NewYearCard() {
             {card.to && `${card.to}, `}
             {card.from ? t("sealedFrom", { name: card.from }) : t("sealed")}
           </p>
-          <button type="button" className={primaryButtonClass} onClick={open}>
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
-            {t("open")}
-          </button>
+          <OpenCard openYear={card.openYear} onOpen={open} onCreate={createOwn} />
         </div>
       )}
     </div>
@@ -263,14 +361,7 @@ export function NewYearCard() {
           <button
             type="button"
             className={`mt-3 w-full justify-center ${primaryButtonClass}`}
-            onClick={() => {
-              if (installMode === "none") {
-                startOwn("");
-                return;
-              }
-              trackEvent("app_install_offered", { mode: installMode });
-              installDialogRef.current?.showModal();
-            }}
+            onClick={createOwn}
           >
             {t("createOwn")}
           </button>
@@ -324,7 +415,7 @@ export function NewYearCard() {
           <button
             type="button"
             className="-ml-2 mb-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-foreground-muted transition-colors hover:text-foreground"
-            onClick={() => showView(received, "open")}
+            onClick={() => showView(received, received.openYear ? "sealed" : "open")}
           >
             <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             {t("back")}
@@ -366,12 +457,14 @@ export function NewYearCard() {
               onChange={(event) => update({ from: event.target.value })}
             />
           </label>
+          <MidnightOption openYear={card.openYear} onChange={(openYear) => update({ openYear })} />
         </div>
 
         <button type="button" className={`mt-8 ${primaryButtonClass}`} onClick={share}>
           <Share2 className="h-4 w-4" aria-hidden="true" />
           {t("share")}
         </button>
+        <p className="mt-3 text-sm text-foreground-muted">{t("colorHint")}</p>
         {statusLine}
       </div>
 

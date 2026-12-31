@@ -202,6 +202,11 @@
     "sealedFrom": "{name} vous a envoyé une carte",
     "sealed": "vous avez reçu une carte",
     "open": "Ouvrir ma carte",
+    "midnightLabel": "Ouvrir seulement à minuit",
+    "midnightHint": "Envoyez le lien dès maintenant : la carte reste fermée jusqu'au 1er janvier à minuit.",
+    "opensIn": "Elle s'ouvre dans",
+    "comeBack": "Revenez sur ce lien à minuit.",
+    "colorHint": "La couleur de la carte est une surprise : elle se découvre à l'ouverture.",
     "linkCopied": "Lien copié. Collez-le dans un message.",
     "error": "La carte n'a pas pu être créée. Rechargez la page et réessayez.",
     "shareTitle": "Partagez vos vœux"

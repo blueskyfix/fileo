@@ -202,6 +202,11 @@
     "sealedFrom": "{name} sent you a card",
     "sealed": "you received a card",
     "open": "Open my card",
+    "midnightLabel": "Open only at midnight",
+    "midnightHint": "Send the link now: the card stays closed until midnight on January 1.",
+    "opensIn": "It opens in",
+    "comeBack": "Come back to this link at midnight.",
+    "colorHint": "The card's color is a surprise, revealed when it is opened.",
     "linkCopied": "Link copied. Paste it into a message.",
     "error": "The card could not be created. Reload the page and try again.",
     "shareTitle": "Share your wishes"

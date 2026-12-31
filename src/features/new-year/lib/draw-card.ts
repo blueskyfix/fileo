@@ -6,10 +6,35 @@ const TEXT_WIDTH = 916;
 const MESSAGE_HEIGHT = 310;
 const LINE_HEIGHT = 1.24;
 
-const BLUE = "#2666eb";
-const LIGHT_BLUE = "#7fb0ff";
-const NIGHT = "#0f172a";
-const WHITE = "#ffffff";
+export const WHITE = "#ffffff";
+
+/** Fond sombre, couleur vive des éclats, teinte claire des titres. */
+export interface Palette {
+  night: string;
+  strong: string;
+  light: string;
+}
+
+export const BLUE_PALETTE: Palette = { night: "#0f172a", strong: "#2666eb", light: "#7fb0ff" };
+
+export const PALETTES: Palette[] = [
+  BLUE_PALETTE,
+  { night: "#17120a", strong: "#c8921a", light: "#f6cf6b" }, // doré
+  { night: "#0a1f1a", strong: "#0f9f6e", light: "#6ee7b0" }, // émeraude
+  { night: "#1d1033", strong: "#8b3ff0", light: "#cda6ff" }, // violet
+  { night: "#2a0f1c", strong: "#e0357f", light: "#ff9fc6" }, // rose
+  { night: "#280e10", strong: "#dc2f3c", light: "#ff9a94" }, // rubis
+  { night: "#26140a", strong: "#ea6a12", light: "#ffb57a" }, // orange
+  { night: "#07202a", strong: "#0b9fc0", light: "#74e0f5" }, // turquoise
+];
+
+/** Couleur imprévisible mais propre à chaque carte : rouvrir le même lien redonne la même. */
+export function surprisePalette(seed: string): Palette {
+  let hash = 0x811c9dc5;
+  for (const char of seed) hash = Math.imul(hash ^ (char.codePointAt(0) ?? 0), 0x01000193);
+  hash = Math.imul(hash ^ (hash >>> 15), 0x2c1b3c6d);
+  return PALETTES[((hash ^ (hash >>> 13)) >>> 0) % PALETTES.length] ?? BLUE_PALETTE;
+}
 
 export interface CardText {
   /** « Pour », affiché au-dessus du prénom. */
@@ -25,16 +50,17 @@ export interface CardAssets {
   logo: HTMLImageElement;
   scriptFont: string;
   textFont: string;
+  palette: Palette;
 }
 
 export function drawCard(ctx: CanvasRenderingContext2D, text: CardText, assets: CardAssets) {
-  drawBackground(ctx);
-  drawFireworks(ctx);
+  drawBackground(ctx, assets.palette);
+  drawFireworks(ctx, assets.palette);
   drawText(ctx, text, assets);
 }
 
-export function drawBackground(ctx: CanvasRenderingContext2D) {
-  ctx.fillStyle = NIGHT;
+export function drawBackground(ctx: CanvasRenderingContext2D, palette: Palette) {
+  ctx.fillStyle = palette.night;
   ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
 }
 
@@ -42,7 +68,7 @@ export function drawBackground(ctx: CanvasRenderingContext2D) {
 export function drawText(
   ctx: CanvasRenderingContext2D,
   text: CardText,
-  { logo, scriptFont, textFont }: CardAssets,
+  { logo, scriptFont, textFont, palette }: CardAssets,
   progress = 1,
 ) {
   ctx.save();
@@ -63,7 +89,7 @@ export function drawText(
   ctx.save();
   if (text.to) {
     reveal(0);
-    ctx.fillStyle = LIGHT_BLUE;
+    ctx.fillStyle = palette.light;
     setFont(400, 92, scriptFont, [text.toLabel]);
     ctx.fillText(text.toLabel, LEFT, 178);
     ctx.fillStyle = WHITE;
@@ -78,7 +104,7 @@ export function drawText(
   }
 
   reveal(1);
-  ctx.fillStyle = LIGHT_BLUE;
+  ctx.fillStyle = palette.light;
   setFont(400, 160, scriptFont, [text.title], 840);
   ctx.fillText(text.title, LEFT, 566);
   setFont(800, 230, textFont, [String(text.year)], 560);
@@ -146,8 +172,8 @@ export function wrapText(value: string, fits: (line: string) => boolean): string
 }
 
 /** Éclats en carrés, comme les blocs du logo, estompés derrière le texte. */
-export function drawFireworks(ctx: CanvasRenderingContext2D, progress = 1) {
-  const colors = [WHITE, LIGHT_BLUE, BLUE];
+export function drawFireworks(ctx: CanvasRenderingContext2D, palette: Palette, progress = 1) {
+  const colors = [WHITE, palette.light, palette.strong];
   const bursts = [
     { x: 860, y: 260, radius: 300 },
     { x: 180, y: 110, radius: 170 },
