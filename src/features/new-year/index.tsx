@@ -273,7 +273,7 @@ export function NewYearCard() {
   }
 
   const cardView = (
-    <div className="relative overflow-hidden border-border shadow-md max-sm:-mx-4 sm:mx-auto sm:w-full sm:max-w-md sm:rounded-xl sm:border md:max-w-lg">
+    <div className="relative overflow-hidden rounded-xl border border-border shadow-md max-sm:-mx-2 sm:mx-auto sm:w-full sm:max-w-md md:max-w-lg">
       <canvas
         ref={canvasRef}
         width={CARD_WIDTH}
@@ -285,7 +285,7 @@ export function NewYearCard() {
         className="block h-auto w-full focus:outline-none"
       />
       {phase === "sealed" && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-8 bg-foreground p-8 text-center">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 bg-foreground p-6 text-center sm:gap-8 sm:p-8">
           <p className="break-words font-display text-3xl font-bold leading-tight text-white [overflow-wrap:anywhere]">
             {card.to && `${card.to}, `}
             {card.from ? t("sealedFrom", { name: card.from }) : t("sealed")}
