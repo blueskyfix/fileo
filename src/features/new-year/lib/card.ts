@@ -4,6 +4,8 @@ export interface Card {
   message: string;
   /** La carte reste fermée jusqu'au 1er janvier de cette année. 0 : ouverte tout de suite. */
   openYear: number;
+  /** Position dans PALETTES, tirée au sort à la création. null : lien d'avant le tirage. */
+  color: number | null;
 }
 
 export const MAX_NAME = 40;
@@ -30,10 +32,11 @@ export function formatCountdown(seconds: number): string {
  * La carte voyage dans le fragment (#...) : le navigateur ne l'envoie pas au serveur.
  * Le message par défaut est omis, pour un lien court : #to=Amina&from=Horatio
  */
-export function cardToHash({ to, from, message, openYear }: Card, defaultMessage: string): string {
+export function cardToHash({ to, from, message, openYear, color }: Card, defaultMessage: string): string {
   const params = new URLSearchParams({ to: to.trim(), from: from.trim() });
   if (message !== defaultMessage) params.set("message", message);
   if (openYear) params.set("open", String(openYear));
+  if (color !== null) params.set("color", String(color));
   return `#${params}`;
 }
 
@@ -44,10 +47,12 @@ export function cardFromHash(hash: string, defaultMessage: string): Card | null 
 
   const read = (key: string, max: number) => (params.get(key) ?? "").trim().slice(0, max);
   const openYear = read("open", 5);
+  const color = read("color", 2);
   return {
     to: read("to", MAX_NAME),
     from: read("from", MAX_NAME),
     message: params.has("message") ? read("message", MAX_MESSAGE) : defaultMessage,
     openYear: /^20\d\d$/.test(openYear) ? Number(openYear) : 0,
+    color: /^\d$/.test(color) ? Number(color) : null,
   };
 }

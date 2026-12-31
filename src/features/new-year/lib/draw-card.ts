@@ -30,11 +30,10 @@ export const PALETTES: Palette[] = [
   { night: "#07202a", strong: "#0b9fc0", light: "#74e0f5" }, // turquoise
 ];
 
-/**
- * Couleur imprévisible mais propre à chaque carte : l'aperçu et le lien donnent la même.
- * Espaces retirés comme dans `cardFromHash`, sinon les deux pourraient différer.
- */
-export function cardPalette({ to, from, message }: Pick<Card, "to" | "from" | "message">): Palette {
+/** Couleur tirée au sort et portée par le lien. Les premiers liens, sans couleur, la déduisent du texte. */
+export function cardPalette({ to, from, message, color }: Card): Palette {
+  const drawn = color === null ? undefined : PALETTES[color];
+  if (drawn) return drawn;
   const seed = [to, from, message].map((value) => value.trim()).join("\n");
   let hash = 0x811c9dc5;
   for (const char of seed) hash = Math.imul(hash ^ (char.codePointAt(0) ?? 0), 0x01000193);

@@ -238,7 +238,7 @@
     "midnightHint": "Envoyez le lien dès maintenant : la carte reste fermée jusqu'au 1er janvier à minuit.",
     "opensIn": "Elle s'ouvre dans",
     "comeBack": "Revenez sur ce lien à minuit.",
-    "colorHint": "La couleur est tirée au sort pour chaque carte. L'aperçu montre celle que votre proche verra. Elle peut changer si vous modifiez le texte.",
+    "colorHint": "La couleur est tirée au sort, une seule fois par carte. L'aperçu montre celle que votre proche verra.",
     "listLink": "Plusieurs cartes à envoyer ? Préparez-les toutes d'avance",
     "linkCopied": "Lien copié. Collez-le dans un message.",
     "error": "La carte n'a pas pu être créée. Rechargez la page et réessayez.",

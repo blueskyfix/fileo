@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
@@ -12,17 +12,47 @@ import { analyticsConfig } from "@/core/config/analytics";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 
-const inter = Inter({
+// Polices dans le projet : la mise en ligne ne dépend plus de Google Fonts.
+// Les fichiers « -ext » (Ł, Ŋ, Ɛ...) ne sont téléchargés que si la page contient ces lettres.
+const inter = localFont({
+  src: "../../fonts/inter-latin.woff2",
   variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
+});
+const interExt = localFont({
+  src: "../../fonts/inter-latin-ext.woff2",
+  variable: "--font-inter-ext",
+  weight: "400 700",
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF",
+    },
+  ],
 });
 
 // Police des titres : donne a FileoPDF une voix propre, Inter reste pour le texte.
-const displayFace = Bricolage_Grotesque({
+const displayFace = localFont({
+  src: "../../fonts/bricolage-grotesque-latin.woff2",
   variable: "--font-display-face",
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: "600 800",
+});
+const displayFaceExt = localFont({
+  src: "../../fonts/bricolage-grotesque-latin-ext.woff2",
+  variable: "--font-display-face-ext",
+  weight: "600 800",
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF",
+    },
+  ],
 });
 
 const skipLinkLabel: Record<AppLocale, string> = {
@@ -112,7 +142,7 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`${inter.variable} ${displayFace.variable}`}
+      className={`${inter.variable} ${interExt.variable} ${displayFace.variable} ${displayFaceExt.variable}`}
       suppressHydrationWarning
     >
       <body className="flex min-h-screen flex-col">

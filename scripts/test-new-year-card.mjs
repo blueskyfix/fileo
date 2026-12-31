@@ -4,10 +4,10 @@ import { cardFromHash, cardToHash, formatCountdown, greetingYear, secondsUntilOp
 import { cardPalette, PALETTES, splitName, wrapText } from "../src/features/new-year/lib/draw-card.ts";
 
 const standard = "Message par défaut";
-const card = { to: "Zoé & Paul", from: "Émile #1", message: "Santé + joie = 100% 🎉", openYear: 2027 };
+const card = { to: "Zoé & Paul", from: "Émile #1", message: "Santé + joie = 100% 🎉", openYear: 2027, color: 7 };
 assert.deepEqual(cardFromHash(cardToHash(card, standard), standard), card);
-assert.equal(cardToHash({ to: "Amina ", from: "Horatio", message: standard, openYear: 0 }, standard), "#to=Amina&from=Horatio");
-assert.deepEqual(cardFromHash("#to=Zoé", standard), { to: "Zoé", from: "", message: standard, openYear: 0 });
+assert.equal(cardToHash({ to: "Amina ", from: "Horatio", message: standard, openYear: 0, color: null }, standard), "#to=Amina&from=Horatio");
+assert.deepEqual(cardFromHash("#to=Zoé", standard), { to: "Zoé", from: "", message: standard, openYear: 0, color: null });
 assert.equal(cardFromHash("#to=A&message=", standard).message, "");
 assert.equal(cardFromHash("", standard), null);
 assert.equal(cardFromHash("#main-content", standard), null);
@@ -32,13 +32,12 @@ assert.deepEqual(splitName("Sephora"), ["Sephora"]);
 assert.deepEqual(splitName("Jean-Baptiste"), ["Jean-", "Baptiste"]);
 assert.deepEqual(splitName("La famille Nguend"), ["La famille", "Nguend"]);
 assert.deepEqual(splitName("Christopherson"), ["Christopherson"]);
-const drawn = Array.from({ length: 800 }, (_, index) => cardPalette({ to: `Prénom${index}`, from: "Horatio", message: standard }));
-for (const palette of PALETTES) {
-  const count = drawn.filter((value) => value === palette).length;
-  assert.ok(count > 60 && count < 140, `répartition des couleurs : ${count}`);
-}
-for (let index = 0; index < 50; index++) {
-  const typed = { to: `Prénom${index} `, from: " Horatio", message: `Vœu ${index}\n`, openYear: 2027 };
-  assert.equal(cardPalette(typed), cardPalette(cardFromHash(cardToHash(typed, standard), standard)));
-}
+for (const color of ["", "12", "-1", "x"]) assert.equal(cardFromHash(`#to=A&color=${color}`, standard).color, null);
+PALETTES.forEach((palette, color) => {
+  for (const to of ["Amina", "Paul"]) assert.equal(cardPalette({ ...card, to, color }), palette);
+});
+// Lien sans couleur, ou couleur inconnue : toujours la même, déduite du texte.
+const old = cardFromHash("#to=Amina&from=Horatio", standard);
+assert.ok(PALETTES.includes(cardPalette(old)));
+assert.equal(cardPalette({ ...old, color: 9 }), cardPalette(old));
 console.log("OK");

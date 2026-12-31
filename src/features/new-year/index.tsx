@@ -19,6 +19,7 @@ import {
   type Card,
 } from "./lib/card";
 import { CARD_HEIGHT, CARD_WIDTH, cardPalette, drawCard } from "./lib/draw-card";
+import { clearDraftColor, draftColor } from "./lib/draft-color";
 import { drawOpening, OPENING_SECONDS } from "./lib/draw-opening";
 import { scheduleFireworks } from "./lib/fireworks-sound";
 import { useNow } from "./lib/use-now";
@@ -73,7 +74,11 @@ type Phase = "create" | "sealed" | "opening" | "open";
 async function loadAssets(canvas: HTMLCanvasElement, text: string) {
   const style = getComputedStyle(canvas);
   const scriptFont = style.getPropertyValue("--font-script").trim() || "cursive";
-  const textFont = style.getPropertyValue("--font-card").trim() || "sans-serif";
+  const textFont =
+    ["--font-card-ext", "--font-card"]
+      .map((name) => style.getPropertyValue(name).trim())
+      .filter(Boolean)
+      .join(", ") || "sans-serif";
   const logo = new Image();
   logo.src = "/logos/logo.png";
   await Promise.all([
@@ -95,9 +100,9 @@ export function NewYearCard() {
   const installDialogRef = useRef<HTMLDialogElement>(null);
   const installMode = useInstallMode();
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const [card, setCard] = useState<Card>({ to: "", from: "", message: defaultMessage, openYear: 0 });
-  /** Carte en pause de saisie : l'aperçu ne change pas de couleur à chaque lettre. */
-  const [settledCard, setSettledCard] = useState(card);
+  const [card, setCard] = useState<Card>({ to: "", from: "", message: defaultMessage, openYear: 0, color: null });
+  /** Destinataire de la carte déjà partagée : le prénom suivant démarre une nouvelle carte. */
+  const [sharedTo, setSharedTo] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>("create");
   /** Carte reçue, gardée pour y revenir depuis le formulaire. */
   const [received, setReceived] = useState<Card | null>(null);
@@ -115,18 +120,17 @@ export function NewYearCard() {
       window.history.replaceState(null, "", window.location.pathname);
       return true;
     }
+    function startDraft() {
+      const color = draftColor();
+      setCard((previous) => ({ ...previous, color }));
+    }
     const onHashChange = () => void openFromLink(window.location.hash);
-    if (!openFromLink(window.location.hash)) openFromLink(pendingHash("read"));
+    if (!openFromLink(window.location.hash) && !openFromLink(pendingHash("read"))) startDraft();
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
   }, [defaultMessage]);
 
-  useEffect(() => {
-    const timer = setTimeout(() => setSettledCard(card), 500);
-    return () => clearTimeout(timer);
-  }, [card]);
-
-  const palette = cardPalette(phase === "create" ? settledCard : card);
+  const palette = cardPalette(card);
   const to = card.to.trim();
   const toLabel = t("toLabelOnCard");
   const fromLine = card.from.trim() ? t("fromLine", { name: card.from.trim() }) : "";
@@ -182,7 +186,10 @@ export function NewYearCard() {
   }, [phase, card.message, palette, to, toLabel, fromLine, title, t]);
 
   function update(patch: Partial<Card>) {
-    setCard((previous) => ({ ...previous, ...patch }));
+    const isNextCard = sharedTo !== null && patch.to !== undefined && patch.to.trim() !== sharedTo;
+    const color = isNextCard ? { color: draftColor() } : {};
+    if (isNextCard) setSharedTo(null);
+    setCard((previous) => ({ ...previous, ...patch, ...color }));
     setStatus("");
   }
 
@@ -206,8 +213,10 @@ export function NewYearCard() {
     }
   }
 
-  /** Aucun prénom ni message dans la mesure, seulement d'où vient la personne. */
-  function trackShare() {
+  function onShared() {
+    clearDraftColor();
+    setSharedTo(to);
+    // Aucun prénom ni message dans la mesure, seulement d'où vient la personne.
     trackEvent("card_shared", { origin: received ? "received_card" : "direct" });
   }
 
@@ -216,7 +225,7 @@ export function NewYearCard() {
     if (navigator.share) {
       try {
         await navigator.share({ title, url });
-        trackShare();
+        onShared();
         return;
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") return;
@@ -224,7 +233,7 @@ export function NewYearCard() {
     }
     try {
       await navigator.clipboard.writeText(url);
-      trackShare();
+      onShared();
       setStatus(t("linkCopied"));
     } catch {
       setStatus(url);
@@ -259,7 +268,8 @@ export function NewYearCard() {
 
   /** Le destinataire devient l'expéditeur : son prénom est déjà connu. */
   function startOwn(to: string) {
-    showView({ to, from: card.to, message: defaultMessage, openYear: 0 }, "create");
+    setSharedTo(null);
+    showView({ to, from: card.to, message: defaultMessage, openYear: 0, color: draftColor() }, "create");
   }
 
   /** Propose d'abord d'installer l'application, quand c'est possible. */

@@ -7,6 +7,7 @@ import { trackEvent } from "@/core/config/analytics";
 import { CardFields } from "./components/card-fields";
 import { primaryButtonClass, secondaryButtonClass } from "./lib/button-classes";
 import { cardFromHash, cardToHash, greetingYear, secondsUntilOpen, type Card } from "./lib/card";
+import { clearDraftColor, draftColor } from "./lib/draft-color";
 import { cardPalette } from "./lib/draw-card";
 
 /** Le lien contient toute la carte : c'est la seule chose à garder. */
@@ -36,7 +37,7 @@ export function NewYearCardList() {
   const storageKey = `new-year-cards-${locale}`;
   const toRef = useRef<HTMLInputElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const [card, setCard] = useState<Card>({ to: "", from: "", message: defaultMessage, openYear: 0 });
+  const [card, setCard] = useState<Card>({ to: "", from: "", message: defaultMessage, openYear: 0, color: null });
   const [cards, setCards] = useState<SavedCard[]>([]);
   const [status, setStatus] = useState("");
 
@@ -46,8 +47,9 @@ export function NewYearCardList() {
       const from = cardFromHash(saved[0]?.hash ?? "", "")?.from ?? "";
       const now = new Date();
       const year = greetingYear(now);
+      const color = draftColor();
       setCards(saved);
-      setCard((current) => ({ ...current, from, openYear: secondsUntilOpen(year, now) ? year : 0 }));
+      setCard((current) => ({ ...current, from, color, openYear: secondsUntilOpen(year, now) ? year : 0 }));
     }
     restore();
   }, [storageKey]);
@@ -72,7 +74,8 @@ export function NewYearCardList() {
       t("saved", { name: card.to.trim() }),
     );
     // Le message repart à zéro, pour ne pas envoyer à l'un les mots écrits pour l'autre.
-    setCard({ ...card, to: "", message: defaultMessage });
+    clearDraftColor();
+    setCard({ ...card, to: "", message: defaultMessage, color: draftColor() });
     toRef.current?.focus();
   }
 
