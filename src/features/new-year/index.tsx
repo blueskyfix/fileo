@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, Download, Reply, Share2, Sparkles } from "lucide-react";
-import { InstallApp, useInstallMode } from "@/components/pwa/install-app";
+import { InstallApp, InstallBar, trackInstallOffer, useInstallMode } from "@/components/pwa/install-app";
 import { trackEvent } from "@/core/config/analytics";
 import { sanitizeFilename } from "@/core/utils/sanitize-filename";
 import { Link } from "@/i18n/navigation";
@@ -278,7 +278,7 @@ export function NewYearCard() {
       startOwn("");
       return;
     }
-    trackEvent("app_install_offered", { mode: installMode });
+    trackInstallOffer("dialog");
     installDialogRef.current?.showModal();
   }
 
@@ -356,6 +356,8 @@ export function NewYearCard() {
             <p className="mb-4 mt-2 text-base text-foreground-muted">{tInstall("text")}</p>
           </InstallApp>
         </div>
+
+        {phase === "open" && <InstallBar />}
 
         {/* Quelle que soit la façon de la fermer (Échap comprise), la modale mène à la création. */}
         <dialog

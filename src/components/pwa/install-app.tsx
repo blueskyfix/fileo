@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Download, Share, SquarePlus } from "lucide-react";
+import { Download, Share, SquarePlus, X } from "lucide-react";
 import { trackEvent } from "@/core/config/analytics";
 
 type InstallMode = "none" | "prompt" | "ios" | "android";
+type InstallPlace = "page" | "dialog" | "bar";
 type InstallPromptEvent = Event & { prompt: () => Promise<unknown> };
 
 // Chrome n'émet l'événement qu'une fois par chargement : il est gardé hors des composants.
@@ -65,6 +66,24 @@ export function useInstallMode() {
   return useSyncExternalStore(subscribe, getMode, () => "none" as const);
 }
 
+/** `place` : où la proposition est affichée, pour savoir laquelle fonctionne. */
+export function trackInstallOffer(place: InstallPlace) {
+  trackEvent("app_install_offered", { mode: getMode(), place });
+}
+
+function useInstall(place: InstallPlace, onPrompted?: () => void) {
+  const mode = useInstallMode();
+  const [showSteps, setShowSteps] = useState(false);
+
+  async function install() {
+    trackEvent("app_install_clicked", { mode, place });
+    if (await showPrompt()) onPrompted?.();
+    else setShowSteps(true);
+  }
+
+  return { mode, showSteps, install };
+}
+
 /**
  * Bouton d'installation, avec `children` au-dessus. Rien si l'app est installée ou non installable.
  * `onPrompted` : appelé une fois l'invite du navigateur refermée.
@@ -80,16 +99,9 @@ export function InstallApp({
   stepsFirst?: boolean;
 }) {
   const t = useTranslations("Install");
-  const mode = useInstallMode();
-  const [showSteps, setShowSteps] = useState(false);
+  const { mode, showSteps, install } = useInstall(stepsFirst ? "dialog" : "page", onPrompted);
 
   if (mode === "none") return null;
-
-  async function install() {
-    trackEvent("app_install_clicked", { mode });
-    if (await showPrompt()) onPrompted?.();
-    else setShowSteps(true);
-  }
 
   if (mode === "ios" && (stepsFirst || showSteps)) {
     return (
@@ -115,6 +127,68 @@ export function InstallApp({
         {showSteps && mode === "android" && t("android")}
       </p>
     </div>
+  );
+}
+
+const BAR_DELAY_MS = 3000;
+// Fermée une fois, la barre ne revient pas avant le prochain chargement de la page.
+let isBarDismissed = false;
+let isBarTracked = false;
+
+/** Barre en bas de l'écran d'un téléphone, affichée après quelques secondes pour laisser voir la page. */
+export function InstallBar() {
+  const t = useTranslations("Install");
+  const { mode, showSteps, install } = useInstall("bar");
+  const [isVisible, setIsVisible] = useState(false);
+  const isInstallable = mode !== "none";
+
+  useEffect(() => {
+    if (!isInstallable || isBarDismissed || !window.matchMedia("(pointer: coarse)").matches) return;
+    const timer = setTimeout(() => {
+      setIsVisible(true);
+      if (!isBarTracked) trackInstallOffer("bar");
+      isBarTracked = true;
+    }, BAR_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [isInstallable]);
+
+  if (!isInstallable || !isVisible) return null;
+
+  function close() {
+    isBarDismissed = true;
+    setIsVisible(false);
+  }
+
+  return (
+    <aside
+      aria-label={t("button")}
+      className="fixed inset-x-2 bottom-2 z-40 mx-auto max-w-md rounded-xl border border-border bg-elevated p-3 shadow-lg"
+    >
+      <div className="flex items-center gap-2">
+        <p className="min-w-0 flex-1 text-sm font-medium text-foreground">{t("barText")}</p>
+        {!showSteps && (
+          <button
+            type="button"
+            onClick={install}
+            className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
+          >
+            {t("barButton")}
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={close}
+          aria-label={t("close")}
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-foreground-muted transition-colors hover:text-foreground"
+        >
+          <X className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </div>
+      <div role="status">
+        {showSteps && mode === "ios" && <IosSteps />}
+        {showSteps && mode === "android" && <p className="mt-2 text-sm text-foreground">{t("android")}</p>}
+      </div>
+    </aside>
   );
 }
 
