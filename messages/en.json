@@ -185,7 +185,6 @@
     "metaDescription": "Write all your New Year cards ahead of time and copy one link per person. Free, no account.",
     "title": "Prepare all your cards ahead of time",
     "subtitle": "Write one card per person. Each one joins your list with its own link, ready to copy and send.",
-    "guideLink": "How do I make them arrive at midnight?",
     "save": "Save the card",
     "saved": "Card for {name} saved. Its link is in your list.",
     "notStored": "Your phone could not keep the list. Copy your links before leaving this page.",
@@ -199,18 +198,7 @@
     "copyFailed": "Copying did not work. Press and hold the link to copy it.",
     "deleteFor": "Delete the card for {name}",
     "confirmDelete": "Delete the card for {name} from your list? A link you already sent will still work.",
-    "deleted": "Card for {name} deleted.",
-    "guideTitle": "Make your wishes arrive at midnight",
-    "nowTitle": "The easiest way: send now",
-    "now1": "Leave “Open only at midnight” checked.",
-    "now2": "Copy each person's link and send it right away.",
-    "now3": "The card stays closed, with a countdown. It can be opened at midnight.",
-    "nowNote": "Tell your loved ones to come back to the link at midnight: they will not get an alert.",
-    "planTitle": "Or schedule it in WhatsApp",
-    "plan1": "Copy the link, then paste it into the person's chat.",
-    "plan2": "Press and hold the Send button.",
-    "plan3": "Choose January 1 at 00:00. WhatsApp sends the message even if your phone is off.",
-    "planNote": "WhatsApp is adding this feature gradually. If nothing shows up, update WhatsApp or send your cards now."
+    "deleted": "Card for {name} deleted."
   },
   "NewYear": {
     "metaTitle": "Free personalized New Year card | FileoPDF",

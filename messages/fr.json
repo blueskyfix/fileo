@@ -185,7 +185,6 @@
     "metaDescription": "Écrivez toutes vos cartes de bonne année d'avance et copiez un lien par personne. Gratuit, sans compte.",
     "title": "Préparez toutes vos cartes d'avance",
     "subtitle": "Écrivez une carte par personne. Chacune s'ajoute à votre liste avec son lien, prêt à copier et à envoyer.",
-    "guideLink": "Comment les faire arriver à minuit ?",
     "save": "Enregistrer la carte",
     "saved": "Carte pour {name} enregistrée. Son lien est dans votre liste.",
     "notStored": "Votre téléphone n'a pas pu garder la liste. Copiez vos liens avant de quitter la page.",
@@ -199,18 +198,7 @@
     "copyFailed": "La copie n'a pas marché. Appuyez longuement sur le lien pour le copier.",
     "deleteFor": "Supprimer la carte pour {name}",
     "confirmDelete": "Supprimer la carte pour {name} de votre liste ? Un lien déjà envoyé marchera toujours.",
-    "deleted": "Carte pour {name} supprimée.",
-    "guideTitle": "Faire arriver vos vœux à minuit",
-    "nowTitle": "Le plus simple : envoyez maintenant",
-    "now1": "Laissez « Ouvrir seulement à minuit » coché.",
-    "now2": "Copiez le lien de chaque personne et envoyez-le tout de suite.",
-    "now3": "La carte reste fermée, avec un compte à rebours. Elle peut s'ouvrir à minuit.",
-    "nowNote": "Dites à vos proches de revenir sur le lien à minuit : ils ne recevront pas d'alerte.",
-    "planTitle": "Ou planifiez l'envoi dans WhatsApp",
-    "plan1": "Copiez le lien, puis collez-le dans la discussion de la personne.",
-    "plan2": "Appuyez longuement sur le bouton Envoyer.",
-    "plan3": "Choisissez le 1er janvier à 00:00. WhatsApp envoie le message même si votre téléphone est éteint.",
-    "planNote": "WhatsApp ajoute cette fonction petit à petit. Si rien ne s'affiche, mettez WhatsApp à jour ou envoyez vos cartes maintenant."
+    "deleted": "Carte pour {name} supprimée."
   },
   "NewYear": {
     "metaTitle": "Carte de bonne année gratuite à personnaliser | FileoPDF",
